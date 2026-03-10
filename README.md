@@ -126,6 +126,11 @@ Macro F1 is the primary metric — it weights all 6 classes equally and is more 
 
 **Note on PP:** Polypropylene has the lowest F1 (0.606) due to limited training data (119 images, 6.5% of dataset). The API appends an extra verification reminder for PP predictions.
 
+<p align="center">
+  <img src="notebooks/outputs/confusion_matrix_efficientnet_b0.png" width="420" alt="Confusion Matrix">
+  <img src="notebooks/outputs/per_class_f1_efficientnet_b0.png" width="420" alt="Per-Class F1 Score">
+</p>
+
 ---
 
 ## API
@@ -196,6 +201,10 @@ Full interactive API documentation: http://localhost:8000/docs
 - Source: curated academic plastic classification dataset
 - Split: stratified 80/10/10, seed=42
 - Class imbalance handled via `WeightedRandomSampler` during training
+
+<p align="center">
+  <img src="notebooks/outputs/class_distribution.png" width="520" alt="Class Distribution">
+</p>
 
 ---
 
