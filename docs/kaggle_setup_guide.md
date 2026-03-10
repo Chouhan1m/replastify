@@ -10,10 +10,10 @@ This guide explains how to connect your GitHub repository to Kaggle, run the tra
 
 Kaggle notebooks are ephemeral (they reset when you close them), so you need to upload your dataset to Kaggle permanently as a "Kaggle Dataset".
 
-1.  On your local PC, navigate to your project folder: `/home/manas/Downloads/project/replastify/data/`
+1.  On your local PC, navigate to your project's data folder: `replastify/data/`
 2.  Compress the `processed` folder into a zip file. You can do this in your terminal:
     ```bash
-    cd /home/manas/Downloads/project/replastify/data/
+    cd replastify/data/
     zip -r processed_data.zip processed/
     ```
 
@@ -135,5 +135,5 @@ print("✅ Zipped successfully! Look in the right-hand panel under 'Output' to d
 ## Final Step (Local PC)
 
 1. Extract the downloaded `trained_models.zip`.
-2. Move the `best_efficientnet_b0.pth` (or whichever won) into your local `/home/manas/Downloads/project/replastify/backend/models/` folder.
-3. You are now ready to start Phase 3 (Backend API) using your newly trained, highly accurate model!
+2. Move the `best_efficientnet_b0.pth` (or whichever model won) into your local `replastify/backend/models/` folder.
+3. You are now ready to run the backend server with `uvicorn app.main:app --reload --port 8000`.

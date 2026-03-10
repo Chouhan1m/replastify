@@ -16,7 +16,7 @@
 
 | Asset | Location | Notes |
 |---|---|---|
-| Dataset (7 plastic classes) | `MINOR/Plastic/plastic/` | Genuine labeled images — PET, HDPE, PVC, LDPE, PP, PS, Other |
+| Dataset (7 raw classes, 6 used) | `MINOR/Plastic/plastic/` | Genuine labeled images — PET, HDPE, PVC, LDPE, PP, PS, Other |
 
 Everything else (backend, frontend, model) will be **built from scratch**.
 
@@ -55,7 +55,7 @@ replastify/
 ├── frontend/
 │   ├── index.html
 │   ├── css/
-│   │   └── styles.css
+│   │   └── style.css
 │   ├── js/
 │   │   └── app.js
 │   └── assets/                  # Images, icons
@@ -82,7 +82,7 @@ replastify/
 │   └── implementation_plan.md   # (this file)
 ├── .gitignore
 ├── README.md
-└── info.md                      # (already exists)
+└── README.md
 ```
 
 ### 1.2 Environment Setup
@@ -170,7 +170,7 @@ replastify/
        ↓
   ReLU + Dropout(0.3)
        ↓
-  Linear(256 → 7)    # 7 plastic classes
+  Linear(256 → 6)    # 6 plastic classes
   ```
 
 ### 2.2 Training Strategy
@@ -213,7 +213,7 @@ replastify/
   ```
   Architecture: ResNet50 (or chosen model)
   Input size: 224×224×3
-  Output: 7 classes [PET, HDPE, PVC, LDPE, PP, PS, Other]
+  Output: 6 classes [HDPE, LDPE, PET, PP, PS, PVC] (Other excluded)
   Accuracy: XX.X%
   File size: XX MB
   ```
@@ -254,7 +254,7 @@ replastify/
 ### 3.3 Plastic Knowledge Base
 
 - [ ] `backend/app/services/plastic_info.py`:
-  - Static dictionary/JSON with info for all 7 types:
+  - Static dictionary/JSON with info for all 6 types:
     ```python
     PLASTIC_DATABASE = {
         "PET": {
@@ -270,7 +270,7 @@ replastify/
             "eco_alternatives": ["Glass bottles", "Stainless steel", "Aluminum cans"],
             "fun_fact": "Recycling one PET bottle saves enough energy to power a laptop for 25 minutes"
         },
-        # ... same for HDPE, PVC, LDPE, PP, PS, Other
+        # ... same for HDPE, PVC, LDPE, PP, PS
     }
     ```
   - Function: `get_plastic_info(class_name)` → returns full info dict
@@ -331,7 +331,7 @@ replastify/
 
 - [ ] `GET /` → Serve frontend (index.html)
 - [ ] `GET /health` → Health check endpoint
-- [ ] `GET /plastic-types` → Return all 7 plastic types info (for frontend reference pages)
+- [ ] `GET /plastic-types` → Return all 6 supported plastic types info (for frontend reference pages)
 
 ### 3.6 Temp File Cleanup
 
@@ -345,7 +345,7 @@ replastify/
 |---|---|
 | FastAPI application | Modular, clean code with proper separation |
 | Model inference service | Returns class + confidence + top-3 |
-| Plastic knowledge base | Complete info for all 7 types |
+| Plastic knowledge base | Complete info for all 6 types |
 | Gemini integration | Secure API key, structured prompts, error handling |
 | API documentation | Auto-generated via FastAPI `/docs` (Swagger UI) |
 
@@ -402,7 +402,7 @@ Build a clean, modern frontend with:
   - Test full flow: upload → predict → display results
   - Handle CORS properly
 - [ ] Serve frontend from FastAPI static files
-- [ ] Test with all 7 plastic types (use test images)
+- [ ] Test with all 6 plastic types (use test images)
 - [ ] Test edge cases:
   - Non-plastic images
   - Very large files

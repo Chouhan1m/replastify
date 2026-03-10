@@ -29,7 +29,7 @@ Class imbalance handled via `WeightedRandomSampler` during training.
 |---|---|---|
 | Test Accuracy | 88.94% | 87.23% |
 | **Macro F1** | **0.8641** | 0.8278 |
-| Weighted F1 | 0.8953 | 0.8728 |
+| Weighted F1 | 0.8909 | 0.8703 |
 | Cohen's Kappa | 0.8636 | 0.8422 |
 | Top-3 Accuracy | 97.45% | 97.87% |
 | Worst-class F1 (PP) | 0.6061 | 0.4286 |

@@ -4,7 +4,7 @@
 
 **Replastify** is an image-based plastic identification system powered by Machine Learning. Users upload or capture an image of a plastic item, and the system:
 
-1. **Identifies the plastic type** (Resin Identification Code 1–7)
+1. **Identifies the plastic type** (6 common resin types: HDPE, LDPE, PET, PP, PS, PVC)
 2. **Displays detailed information** about that plastic — properties, common uses, and health/safety concerns
 3. **Highlights environmental impact** — recyclability, pollution contribution, and decomposition timeline
 4. **Suggests recycling/reuse methods** specific to that plastic type
@@ -112,6 +112,8 @@ Most people **cannot identify the type of plastic** they're holding. Without kno
 
 ### 3.7 — Other (Mixed / Specialty Plastics)
 
+> **Note:** This class (#7) is documented here for reference but was **excluded from the trained model** — only 4 images were available in the dataset, far below the minimum threshold for reliable classification.
+
 | Property | Details |
 |---|---|
 | **Resin Code** | #7 |
@@ -128,9 +130,9 @@ Most people **cannot identify the type of plastic** they're holding. Without kno
 
 ### 4.1 Problem Type
 
-**Multi-class image classification** — Given an input image of a plastic item, predict which of the 7 resin codes (or broader waste categories) it belongs to.
+**Multi-class image classification** — Given an input image of a plastic item, predict which of the 6 supported plastic types it belongs to.
 
-### 4.2 Recommended Model Architectures
+### 4.2 Model Architectures Considered
 
 | Model | Why Consider It | Trade-off |
 |---|---|---|
@@ -141,7 +143,7 @@ Most people **cannot identify the type of plastic** they're holding. Without kno
 | **VGG19** | Simple architecture, easy to implement for beginners | Very large model, slow training |
 
 > [!TIP]
-> **Recommended approach**: Use **Transfer Learning with MobileNetV2** or **EfficientNet**. Pre-train on ImageNet, freeze base layers, and fine-tune the top layers on your plastic dataset. This gives strong accuracy with limited training data and fast inference for a web app.
+> **EfficientNet-B0 was selected** for deployment — best accuracy-to-size ratio (~17 MB). ResNet50 was trained as a baseline comparison. See `docs/results_summary.md` for the full comparison.
 
 ### 4.3 Datasets
 
@@ -155,44 +157,44 @@ Most people **cannot identify the type of plastic** they're holding. Without kno
 | **Roboflow Universe** | Pre-labeled plastic detection datasets, exportable for YOLO | Various |
 
 > [!IMPORTANT]
-> You may need to **combine multiple datasets** or **augment existing ones** to get sufficient coverage across all 7 resin codes. Consider also collecting a small custom dataset for underrepresented categories.
+> You may need to **combine multiple datasets** or **augment existing ones** to get sufficient coverage across all 6 plastic types. Consider also collecting a small custom dataset for underrepresented categories (e.g., PP had only 119 training images).
 
-### 4.4 Training Pipeline
+### 4.4 Training Pipeline (As Implemented)
 
 ```
 1. Data Collection & Preparation
-   ├── Gather images from Kaggle datasets + custom collection
-   ├── Organize into folders: /train, /val, /test per class
-   ├── Resize to uniform dimensions (e.g., 224×224)
-   └── Normalize pixel values (0–1 range)
+   ├── Curated academic dataset (2,295 images, 6 classes)
+   ├── Stratified split: 80% train / 10% val / 10% test (seed=42)
+   ├── Resize to 256px, center crop to 224×224
+   └── Normalize with ImageNet mean/std
 
-2. Data Augmentation
-   ├── Random rotation (±30°)
-   ├── Horizontal/vertical flip
-   ├── Zoom, brightness, contrast shifts
-   └── Handle class imbalance (oversample minority classes or use weighted loss)
+2. Data Augmentation & Class Imbalance
+   ├── Random horizontal flip, rotation (±15°)
+   ├── Color jitter (brightness, contrast, saturation)
+   └── WeightedRandomSampler to oversample minority classes (PP, PVC)
 
-3. Model Setup (Transfer Learning)
-   ├── Load pre-trained MobileNetV2 (ImageNet weights)
-   ├── Freeze base layers
-   ├── Add custom classification head:
-   │     GlobalAveragePooling → Dense(256, ReLU) → Dropout(0.5) → Dense(7, Softmax)
-   └── Compile with Adam optimizer, categorical cross-entropy loss
+3. Model Setup (Transfer Learning — PyTorch)
+   ├── Load EfficientNet-B0 (ImageNet pretrained via torchvision)
+   ├── Freeze backbone
+   ├── Custom classification head:
+   │     Dropout(0.4) → Linear(1280→256) → ReLU → Dropout(0.3) → Linear(256→6)
+   └── AdamW optimizer, CrossEntropyLoss
 
-4. Training
-   ├── Train top layers first (5–10 epochs)
-   ├── Unfreeze some base layers, fine-tune (10–20 more epochs)
-   ├── Use learning rate scheduler + early stopping
-   └── Monitor val_accuracy and val_loss
+4. Two-Stage Training
+   ├── Stage 1 — Feature extraction (10 epochs): frozen backbone, LR=1e-3
+   ├── Stage 2 — Fine-tuning (up to 20 epochs): partial unfreeze, LR=1e-4
+   ├── CosineAnnealingLR scheduler, early stopping (patience=7)
+   ├── Mixed precision (AMP) for GPU efficiency
+   └── Save best checkpoint by val_accuracy
 
 5. Evaluation
-   ├── Test on held-out test set
-   ├── Generate confusion matrix
-   ├── Report accuracy, precision, recall, F1-score per class
-   └── Identify misclassification patterns (e.g., PET vs PVC)
+   ├── Test on held-out 235-image test set
+   ├── Confusion matrix, classification report (precision, recall, F1 per class)
+   ├── Cohen's Kappa, Top-3 accuracy
+   └── Grad-CAM visualizations
 
 6. Export
-   └── Save as .h5 or SavedModel format for Flask integration
+   └── Save as .pth state_dict (~17 MB) for FastAPI deployment
 ```
 
 ### 4.5 Key Challenges
@@ -228,7 +230,6 @@ Most people **cannot identify the type of plastic** they're holding. Without kno
 | Component | Technology | Purpose |
 |---|---|---|
 | Containerization | **Docker** | Reproducible deployment (Dockerfile provided) |
-| Production Server | **Gunicorn** | WSGI server (optional, uvicorn used in dev) |
 
 ---
 
@@ -299,37 +300,43 @@ Most people **cannot identify the type of plastic** they're holding. Without kno
 
 ---
 
-## 8. Project Structure (Proposed)
+## 8. Project Structure
 
 ```
 replastify/
-├── app/
-│   ├── __init__.py            # Flask app factory
-│   ├── routes.py              # API endpoints (/predict, /info, etc.)
-│   ├── model.py               # Model loading & inference logic
-│   ├── preprocess.py          # Image preprocessing utilities
-│   └── plastic_data.py        # Knowledge base (plastic info, recycling, alternatives)
-├── models/
-│   └── plastic_classifier.h5  # Trained model file
-├── static/
-│   ├── css/
-│   │   └── style.css          # Application styles
-│   ├── js/
-│   │   └── app.js             # Frontend logic (upload, API calls, rendering)
-│   └── images/                # UI assets
-├── templates/
-│   └── index.html             # Main page template
+├── backend/
+│   ├── app/
+│   │   ├── main.py              # FastAPI app + startup
+│   │   ├── config.py            # Settings (model path, thresholds, Gemini key)
+│   │   ├── routes/predict.py    # POST /predict, GET /health, GET /plastic-types
+│   │   ├── services/
+│   │   │   ├── classifier.py    # Model loading + inference
+│   │   │   ├── gemini.py        # Gemini API integration (async, fallback)
+│   │   │   └── plastic_info.py  # Static knowledge base for all 6 types
+│   │   └── utils/image_utils.py # Image validation + preprocessing
+│   ├── models/
+│   │   └── best_efficientnet_b0.pth  # Trained model weights (~17 MB, gitignored)
+│   ├── .env                     # API keys (gitignored)
+│   └── requirements.txt
+├── frontend/
+│   ├── index.html
+│   ├── css/style.css
+│   └── js/app.js
 ├── notebooks/
-│   ├── data_exploration.ipynb # Dataset analysis
-│   └── model_training.ipynb   # Training pipeline
+│   ├── 01_data_exploration.py
+│   ├── 02_split_dataset.py
+│   ├── 03_train_model.py        # 2-stage transfer learning pipeline
+│   └── 04_evaluate_model.py     # Metrics, confusion matrix, visualizations
 ├── data/
-│   ├── train/                 # Training images (by class)
-│   ├── val/                   # Validation images
-│   └── test/                  # Test images
-├── requirements.txt           # Python dependencies
-├── Dockerfile                 # Container setup (optional)
-├── README.md                  # Project documentation
-└── info.md                    # Original project notes
+│   ├── raw/                     # Original labeled images (gitignored)
+│   └── processed/               # train / val / test splits (gitignored)
+├── docs/
+│   ├── results_summary.md           # Concise metrics summary
+│   ├── phase2_results_analysis.md   # Detailed model evaluation report
+│   ├── kaggle_setup_guide.md        # GPU retraining guide
+│   └── raw_output.md                # Training/eval terminal logs
+├── Dockerfile
+└── README.md
 ```
 
 ---
@@ -348,14 +355,14 @@ replastify/
 - Export final model
 
 ### Phase 3 — Backend Development (Week 3)
-- Set up Flask application
+- Set up FastAPI application
 - Integrate trained model for inference
-- Build plastic knowledge base (JSON/dict with all 7 types' info)
+- Build plastic knowledge base (dict with all 6 types' info)
 - Create API endpoints
 
 ### Phase 4 — Frontend Development (Week 3–4)
 - Design and build UI (upload, results, info panels)
-- Connect frontend to Flask API
+- Connect frontend to FastAPI backend
 - Add responsive design and polish
 
 ### Phase 5 — Testing & Deployment (Week 4)
@@ -369,15 +376,21 @@ replastify/
 ## 10. Key Dependencies
 
 ```
-tensorflow>=2.15.0
-keras>=3.0.0
-flask>=3.0.0
-opencv-python>=4.9.0
+# Backend
+fastapi>=0.115.0
+uvicorn>=0.30.0
+python-multipart>=0.0.12
 Pillow>=10.0.0
+pydantic-settings>=2.0.0
+google-genai>=1.0.0
+
+# ML
+torch>=2.2.0
+torchvision>=0.17.0
 numpy>=1.26.0
-matplotlib>=3.8.0
 scikit-learn>=1.4.0
-gunicorn>=21.0.0          # Production server
+matplotlib>=3.8.0
+seaborn>=0.13.0
 ```
 
 ---
@@ -385,7 +398,7 @@ gunicorn>=21.0.0          # Production server
 ## 11. References & Resources
 
 - **Datasets**: Kaggle (WaDaBa, Recyclable Waste, Garbage Classification, Plastic Recycling Codes)
-- **Models**: TensorFlow Hub (MobileNetV2, EfficientNet, ResNet50)
+- **Models**: PyTorch / torchvision (EfficientNet-B0, ResNet50)
 - **Plastic Info**: ASTM Resin Identification Coding System, EPA Recycling Guidelines
 - **Research Papers**: CNN-based plastic waste classification (arXiv), YOLO for real-time waste detection
 - **Environmental Data**: UNEP Plastic Pollution Statistics, Breaking the Plastic Wave (2025)

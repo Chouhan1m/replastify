@@ -214,7 +214,7 @@ function renderPredictionResults(data, previewUrl) {
 
   // Uncertainty Box Alert display
   const uncertaintyAlert = document.getElementById('result-uncertainty-alert');
-  if (data.prediction.is_uncertain) {
+  if (data.prediction.uncertainty_message) {
     document.getElementById('result-uncertainty-message').textContent = data.prediction.uncertainty_message;
     uncertaintyAlert.style.display = 'flex';
   } else {

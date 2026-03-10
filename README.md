@@ -59,8 +59,10 @@ replastify/
 │   ├── raw/                     # Original labeled images (gitignored)
 │   └── processed/               # train / val / test splits (gitignored)
 └── docs/
-    ├── phase2_results_analysis.md   # Detailed model evaluation report
-    └── results_summary.md           # Concise metrics summary
+    ├── results_summary.md             # Concise metrics summary
+    ├── phase2_results_analysis.md     # Detailed model evaluation report
+    ├── kaggle_setup_guide.md          # GPU retraining guide
+    └── raw_output.md                  # Training/eval terminal logs
 ```
 
 ---
@@ -109,6 +111,8 @@ uvicorn app.main:app --reload --port 8000
 | Training | 2-stage: frozen backbone (10 epochs) then partial unfreeze (up to 20 epochs) |
 | Optimizer | AdamW with CosineAnnealing LR schedule |
 | Model file | `backend/models/best_efficientnet_b0.pth` (~17 MB) |
+
+> The trained model file is gitignored (large binary). To run the app, either retrain using the Kaggle guide (`docs/kaggle_setup_guide.md`) or obtain the weights from the project author.
 
 ### Test Set Results
 
