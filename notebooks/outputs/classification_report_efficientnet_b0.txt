@@ -1,0 +1,19 @@
+Model: efficientnet_b0
+Accuracy: 0.8894
+Macro F1: 0.8641
+Weighted F1: 0.8909
+Cohen's Kappa: 0.8636
+Top-3 Accuracy: 0.9745
+
+              precision    recall  f1-score   support
+
+        HDPE     0.8868    0.9216    0.9038        51
+        LDPE     0.9623    0.9623    0.9623        53
+         PET     0.7872    0.8810    0.8315        42
+          PP     0.5882    0.6250    0.6061        16
+          PS     0.9767    0.8400    0.9032        50
+         PVC     1.0000    0.9565    0.9778        23
+
+    accuracy                         0.8894       235
+   macro avg     0.8669    0.8644    0.8641       235
+weighted avg     0.8959    0.8894    0.8909       235

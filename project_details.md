@@ -210,26 +210,25 @@ Most people **cannot identify the type of plastic** they're holding. Without kno
 | Component | Technology | Purpose |
 |---|---|---|
 | Language | **Python 3.10+** | Core programming language |
-| ML Framework | **TensorFlow / Keras** | Model training and inference |
-| Web Framework | **Flask** | Lightweight API server |
-| Image Processing | **OpenCV / Pillow (PIL)** | Resize, normalize, preprocess uploaded images |
-| Model Format | **.h5 or SavedModel** | Serialized trained model |
+| ML Framework | **PyTorch + torchvision** | Model training and inference |
+| Web Framework | **FastAPI + uvicorn** | Async API server |
+| Image Processing | **Pillow (PIL)** | Resize, normalize, preprocess uploaded images |
+| AI Suggestions | **Google Gemini 2.0 Flash** | Context-aware disposal tips (static fallback if unavailable) |
+| Model Format | **.pth state_dict** | Serialized trained model |
 
 ### Frontend
 | Component | Technology | Purpose |
 |---|---|---|
 | Structure | **HTML5** | Page structure |
-| Styling | **CSS3** (or Bootstrap) | Responsive, modern UI |
-| Interactivity | **JavaScript** | Image upload, API calls, result display |
-| UX Enhancements | Drag-and-drop upload, camera capture, loading animations | Polished user experience |
+| Styling | **CSS3** | Dark-theme glassmorphism UI |
+| Interactivity | **JavaScript** | Image upload, webcam, API calls, result rendering |
+| UX | Drag-and-drop, live camera, skeleton loader, accordion panels | Polished user experience |
 
 ### Optional / Advanced
 | Component | Technology | Purpose |
 |---|---|---|
-| Containerization | **Docker** | Reproducible deployment |
-| Production Server | **Gunicorn** | WSGI server for Flask |
-| Model Optimization | **TensorFlow Lite** | Faster inference on limited hardware |
-| Database | **SQLite / PostgreSQL** | Store prediction history (optional) |
+| Containerization | **Docker** | Reproducible deployment (Dockerfile provided) |
+| Production Server | **Gunicorn** | WSGI server (optional, uvicorn used in dev) |
 
 ---
 
@@ -249,31 +248,26 @@ Most people **cannot identify the type of plastic** they're holding. Without kno
                   │                       │
                   ▼                       │
 ┌─────────────────────────────────────────────────┐
-│                FLASK BACKEND                     │
+│              FASTAPI BACKEND                     │
 │                                                  │
-│  1. Receive image                                │
-│  2. Preprocess (resize, normalize)               │
-│  3. Run model inference                          │
-│  4. Look up plastic info from knowledge base     │
-│  5. Return JSON response:                        │
-│     {                                            │
-│       "plastic_type": "PET (#1)",                │
-│       "confidence": 0.94,                        │
-│       "description": "...",                      │
-│       "environmental_impact": "...",             │
-│       "recycling_methods": ["..."],              │
-│       "alternatives": ["..."]                    │
-│     }                                            │
+│  1. Validate image (type, size, integrity)       │
+│  2. Preprocess (resize 256, crop 224, normalize) │
+│  3. Run EfficientNet-B0 inference (PyTorch)      │
+│  4. Fetch static plastic info from knowledge base│
+│  5. Call Gemini API for disposal suggestions     │
+│  6. Return JSON:                                 │
+│     { prediction, info, suggestions }            │
 └─────────────────────────────────────────────────┘
                   │
                   ▼
 ┌─────────────────────────────────────────────────┐
-│              ML MODEL (TensorFlow)               │
+│       ML MODEL (PyTorch + EfficientNet-B0)       │
 │                                                  │
-│  Pre-trained MobileNetV2 / EfficientNet          │
-│  Fine-tuned on plastic classification dataset    │
-│  Input: 224×224×3 image                          │
-│  Output: 7-class probability vector              │
+│  Pretrained on ImageNet, fine-tuned on 1,834     │
+│  plastic images (2-stage transfer learning)      │
+│  Input:  224×224×3 image                         │
+│  Output: 6-class probability vector              │
+│  Classes: HDPE, LDPE, PET, PP, PS, PVC           │
 └─────────────────────────────────────────────────┘
 ```
 
@@ -282,16 +276,16 @@ Most people **cannot identify the type of plastic** they're holding. Without kno
 ## 7. Feature List
 
 ### Core Features (MVP)
-- [ ] Image upload (file picker)
-- [ ] Plastic type identification (7 classes)
-- [ ] Confidence score display
-- [ ] Detailed plastic information panel (properties, uses, health concerns)
-- [ ] Recycling/reuse guidance for detected plastic
-- [ ] Eco-friendly alternatives display
+- [x] Image upload (file picker)
+- [x] Plastic type identification (6 classes: HDPE, LDPE, PET, PP, PS, PVC)
+- [x] Confidence score display
+- [x] Detailed plastic information panel (properties, uses, health concerns)
+- [x] Recycling/reuse guidance for detected plastic
+- [x] Eco-friendly alternatives display
 
 ### Enhanced Features
-- [ ] Camera capture (mobile/webcam)
-- [ ] Drag-and-drop image upload
+- [x] Camera capture (mobile/webcam)
+- [x] Drag-and-drop image upload
 - [ ] Prediction history / recent scans
 - [ ] Environmental impact statistics dashboard
 - [ ] Share results (social media / PDF export)

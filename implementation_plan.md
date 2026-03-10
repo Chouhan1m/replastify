@@ -2,6 +2,14 @@
 
 > A comprehensive, step-by-step plan to build Replastify from data preparation through deployment, organized into 4 clear phases.
 
+> **Note:** This was the initial planning document. The project has been fully implemented. Key differences from what was actually built:
+> - **6 classes** (not 7): The "Other" class was excluded — it had too few usable images after splitting
+> - **Framework**: FastAPI + uvicorn (not Flask)
+> - **ML framework**: PyTorch + torchvision (not TensorFlow/Keras)
+> - **Model**: EfficientNet-B0 chosen as primary; ResNet50 trained as baseline comparison
+> - **Model format**: `.pth` state_dict (not `.h5`)
+> - See `docs/phase2_results_analysis.md` for actual training results and `README.md` for setup instructions.
+
 ---
 
 ## Available Asset

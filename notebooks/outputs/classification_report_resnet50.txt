@@ -1,0 +1,19 @@
+Model: resnet50
+Accuracy: 0.8723
+Macro F1: 0.8278
+Weighted F1: 0.8703
+Cohen's Kappa: 0.8422
+Top-3 Accuracy: 0.9787
+
+              precision    recall  f1-score   support
+
+        HDPE     0.9783    0.8824    0.9278        51
+        LDPE     0.8929    0.9434    0.9174        53
+         PET     0.7451    0.9048    0.8172        42
+          PP     0.5000    0.3750    0.4286        16
+          PS     0.9167    0.8800    0.8980        50
+         PVC     1.0000    0.9565    0.9778        23
+
+    accuracy                         0.8723       235
+   macro avg     0.8388    0.8237    0.8278       235
+weighted avg     0.8738    0.8723    0.8703       235
