@@ -332,9 +332,7 @@ replastify/
 │   └── processed/               # train / val / test splits (gitignored)
 ├── docs/
 │   ├── results_summary.md           # Concise metrics summary
-│   ├── phase2_results_analysis.md   # Detailed model evaluation report
-│   ├── kaggle_setup_guide.md        # GPU retraining guide
-│   └── raw_output.md                # Training/eval terminal logs
+│   └── results_analysis.md          # Detailed model evaluation report
 ├── Dockerfile
 └── README.md
 ```

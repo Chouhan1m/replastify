@@ -17,14 +17,14 @@ An image-based plastic classification system. Upload or photograph a plastic ite
 
 ## Tech Stack
 
-| Layer | Technology |
-|---|---|
-| Backend | FastAPI + uvicorn (Python 3.10+) |
-| ML | PyTorch + torchvision — EfficientNet-B0 |
-| AI Suggestions | Google Gemini 2.0 Flash API |
-| Image Processing | Pillow (PIL) |
-| Frontend | HTML5 + CSS3 + Vanilla JS |
-| Config | pydantic-settings + python-dotenv |
+| Layer            | Technology                              |
+| ---------------- | --------------------------------------- |
+| Backend          | FastAPI + uvicorn (Python 3.10+)        |
+| ML               | PyTorch + torchvision — EfficientNet-B0 |
+| AI Suggestions   | Google Gemini 2.0 Flash API             |
+| Image Processing | Pillow (PIL)                            |
+| Frontend         | HTML5 + CSS3 + Vanilla JS               |
+| Config           | pydantic-settings + python-dotenv       |
 
 ---
 
@@ -59,10 +59,8 @@ replastify/
 │   ├── raw/                     # Original labeled images (gitignored)
 │   └── processed/               # train / val / test splits (gitignored)
 └── docs/
-    ├── results_summary.md             # Concise metrics summary
-    ├── phase2_results_analysis.md     # Detailed model evaluation report
-    ├── kaggle_setup_guide.md          # GPU retraining guide
-    └── raw_output.md                  # Training/eval terminal logs
+    ├── results_summary.md          # Concise metrics summary
+    └── results_analysis.md         # Detailed model evaluation report
 ```
 
 ---
@@ -102,27 +100,27 @@ uvicorn app.main:app --reload --port 8000
 
 ## Model
 
-| Property | Value |
-|---|---|
-| Architecture | EfficientNet-B0 (ImageNet pretrained) |
-| Custom head | Dropout(0.4) → Linear(1280→256) → ReLU → Dropout(0.3) → Linear(256→6) |
-| Input | 224×224×3 (resize 256, center crop 224, ImageNet normalization) |
-| Classes | HDPE, LDPE, PET, PP, PS, PVC |
-| Training | 2-stage: frozen backbone (10 epochs) then partial unfreeze (up to 20 epochs) |
-| Optimizer | AdamW with CosineAnnealing LR schedule |
-| Model file | `backend/models/best_efficientnet_b0.pth` (~17 MB) |
+| Property     | Value                                                                        |
+| ------------ | ---------------------------------------------------------------------------- |
+| Architecture | EfficientNet-B0 (ImageNet pretrained)                                        |
+| Custom head  | Dropout(0.4) → Linear(1280→256) → ReLU → Dropout(0.3) → Linear(256→6)        |
+| Input        | 224×224×3 (resize 256, center crop 224, ImageNet normalization)              |
+| Classes      | HDPE, LDPE, PET, PP, PS, PVC                                                 |
+| Training     | 2-stage: frozen backbone (10 epochs) then partial unfreeze (up to 20 epochs) |
+| Optimizer    | AdamW with CosineAnnealing LR schedule                                       |
+| Model file   | `backend/models/best_efficientnet_b0.pth` (~17 MB)                           |
 
-> The trained model file is gitignored (large binary). To run the app, either retrain using the Kaggle guide (`docs/kaggle_setup_guide.md`) or obtain the weights from the project author.
+> The trained model file is gitignored (large binary). To run the app, retrain using the notebooks on a GPU or obtain the weights from the project author.
 
 ### Test Set Results
 
-| Metric | EfficientNet-B0 | ResNet50 (baseline) |
-|---|---|---|
-| Test Accuracy | 88.94% | 87.23% |
-| Macro F1 | **0.8641** | 0.8278 |
-| Cohen's Kappa | 0.8636 | 0.8422 |
-| Top-3 Accuracy | 97.45% | 97.87% |
-| PP F1 (worst class) | 0.6061 | 0.4286 |
+| Metric              | EfficientNet-B0 | ResNet50 (baseline) |
+| ------------------- | --------------- | ------------------- |
+| Test Accuracy       | 88.94%          | 87.23%              |
+| Macro F1            | **0.8641**      | 0.8278              |
+| Cohen's Kappa       | 0.8636          | 0.8422              |
+| Top-3 Accuracy      | 97.45%          | 97.87%              |
+| PP F1 (worst class) | 0.6061          | 0.4286              |
 
 Macro F1 is the primary metric — it weights all 6 classes equally and is more meaningful than accuracy on the imbalanced dataset. EfficientNet-B0 is deployed.
 
@@ -133,11 +131,13 @@ Macro F1 is the primary metric — it weights all 6 classes equally and is more 
 ## API
 
 ### `POST /predict`
+
 Upload a plastic image (jpg/png/webp, max 10 MB). Returns classification results, static plastic info, and disposal suggestions.
 
 **Request:** `multipart/form-data` with field `file`
 
 **Response:**
+
 ```json
 {
   "prediction": {
@@ -172,9 +172,11 @@ Upload a plastic image (jpg/png/webp, max 10 MB). Returns classification results
 `suggestions.source` is `"ai"` when Gemini responds successfully, `"static"` when the fallback is used.
 
 ### `GET /health`
+
 Returns model load status, class count, and whether Gemini is enabled.
 
 ### `GET /plastic-types`
+
 Returns the full static knowledge base for all 6 supported plastic types.
 
 Full interactive API documentation: http://localhost:8000/docs
@@ -183,12 +185,12 @@ Full interactive API documentation: http://localhost:8000/docs
 
 ## Dataset
 
-| Split | Images |
-|---|---|
-| Train | 1,834 (~80%) |
-| Val | 226 (~10%) |
-| Test | 235 (~10%) |
-| **Total** | **2,295** |
+| Split     | Images       |
+| --------- | ------------ |
+| Train     | 1,834 (~80%) |
+| Val       | 226 (~10%)   |
+| Test      | 235 (~10%)   |
+| **Total** | **2,295**    |
 
 - 6 classes: HDPE, LDPE, PET, PP, PS, PVC (the "Other" category was excluded — insufficient samples)
 - Source: curated academic plastic classification dataset

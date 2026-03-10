@@ -2,7 +2,7 @@
 
 **Run date:** 2026-05-22 | **GPU:** Tesla T4 | **Training time:** 14.4 min
 
-> For the full analysis (metric interpretation, training dynamics, per-class deep dive, limitations), see `phase2_results_analysis.md`.
+> For the full analysis (metric interpretation, training dynamics, per-class deep dive, limitations), see `results_analysis.md`.
 
 ---
 

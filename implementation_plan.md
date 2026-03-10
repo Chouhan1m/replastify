@@ -8,7 +8,7 @@
 > - **ML framework**: PyTorch + torchvision (not TensorFlow/Keras)
 > - **Model**: EfficientNet-B0 chosen as primary; ResNet50 trained as baseline comparison
 > - **Model format**: `.pth` state_dict (not `.h5`)
-> - See `docs/phase2_results_analysis.md` for actual training results and `README.md` for setup instructions.
+> - See `docs/results_analysis.md` for actual training results and `README.md` for setup instructions.
 
 ---
 

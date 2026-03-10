@@ -13,7 +13,7 @@ Both directories are gitignored (`/data/**` in `.gitignore`) due to size.
 
 ## Source
 
-Curated academic/research plastic classification dataset. Images were collected under controlled conditions (studio lighting, isolated backgrounds, clean items). This is a standard limitation to keep in mind when evaluating real-world performance — see `docs/phase2_results_analysis.md` §3.2.
+Curated academic/research plastic classification dataset. Images were collected under controlled conditions (studio lighting, isolated backgrounds, clean items). This is a standard limitation to keep in mind when evaluating real-world performance — see `docs/results_analysis.md` §3.2.
 
 ---
 
